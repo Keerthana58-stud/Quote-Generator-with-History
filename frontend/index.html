@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraQuote - Random Quote Generator & History</title>
+    <meta name="description" content="A premium, elegant quote generator with local history database, search filters, and download functionality.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated background mesh -->
+    <div class="bg-gradient-mesh" id="bgMesh"></div>
+    <div class="bg-overlay"></div>
+
+    <div class="app-container">
+        <!-- Sidebar: Quote History (sliding drawer on mobile, side panel on desktop) -->
+        <aside class="history-sidebar" id="historySidebar">
+            <div class="sidebar-header">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Quote History</h2>
+                <button class="close-sidebar-btn" id="closeSidebarBtn" aria-label="Close sidebar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Search and Filter Panel -->
+            <div class="sidebar-filters">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="historySearch" placeholder="Search quotes or authors...">
+                    <button class="clear-search-btn" id="clearSearchBtn" style="display: none;">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="filter-controls">
+                    <div class="select-wrapper">
+                        <select id="authorFilter">
+                            <option value="">All Authors</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-chevron"></i>
+                    </div>
+
+                    <button class="favorites-filter-toggle" id="favoritesFilterBtn" title="Show Favorites Only">
+                        <i class="fa-regular fa-heart"></i>
+                        <span>Favorites</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable list of quotes -->
+            <div class="history-list" id="historyList">
+                <div class="loading-history">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                    <span>Loading history...</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <span id="historyCount">0 quotes stored</span>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-content">
+            <!-- Top Controls Header -->
+            <header class="app-header">
+                <div class="logo">
+                    <h1>Aura<span>Quote</span></h1>
+                </div>
+
+                <div class="header-controls">
+                    <!-- Sidebar Toggle (visible always, but triggers drawer) -->
+                    <button class="icon-btn header-btn" id="openSidebarBtn" title="View History">
+                        <i class="fa-solid fa-history"></i>
+                        <span class="badge" id="historyBadge" style="display: none;">0</span>
+                    </button>
+
+                    <!-- Themes cycler -->
+                    <div class="theme-menu-container">
+                        <button class="icon-btn header-btn" id="themeMenuBtn" title="Change Background Mesh">
+                            <i class="fa-solid fa-palette"></i>
+                        </button>
+                        <div class="theme-dropdown" id="themeDropdown">
+                            <h4>Select Aura</h4>
+                            <button class="theme-opt active" data-gradient="cosmic">
+                                <span class="theme-dot cosmic"></span> Cosmic Nebula
+                            </button>
+                            <button class="theme-opt" data-gradient="aurora">
+                                <span class="theme-dot aurora"></span> Aurora Borealis
+                            </button>
+                            <button class="theme-opt" data-gradient="sunset">
+                                <span class="theme-dot sunset"></span> Sunset Glow
+                            </button>
+                            <button class="theme-opt" data-gradient="emerald">
+                                <span class="theme-dot emerald"></span> Emerald Forest
+                            </button>
+                            <button class="theme-opt" data-gradient="monochrome">
+                                <span class="theme-dot monochrome"></span> Dark Slate
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Light/Dark Mode toggle -->
+                    <button class="icon-btn header-btn" id="modeToggleBtn" title="Toggle Light/Dark Theme">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Center Stage: The Quote Card Container -->
+            <div class="quote-display-stage">
+                <div class="quote-card" id="quoteCard">
+                    <!-- Glass effect and card overlay -->
+                    <div class="card-glass-glow"></div>
+                    
+                    <!-- Quote elements -->
+                    <div class="card-body">
+                        <i class="fa-solid fa-quote-left quote-icon-left"></i>
+                        
+                        <div class="quote-content-wrapper">
+                            <p class="quote-text" id="quoteText">Click the button below to generate a beautiful inspirational quote.</p>
+                            <h3 class="quote-author" id="quoteAuthor">— AuraQuote</h3>
+                        </div>
+
+                        <div class="quote-meta">
+                            <span class="quote-tag" id="quoteTag"><i class="fa-solid fa-tags"></i> Daily Wisdom</span>
+                        </div>
+                    </div>
+
+                    <!-- Card Actions toolbar -->
+                    <div class="card-footer">
+                        <div class="left-actions">
+                            <!-- Favorite Toggle -->
+                            <button class="card-action-btn favorite-btn" id="favoriteCardBtn" title="Add to Favorites" disabled>
+                                <i class="fa-regular fa-heart"></i>
+                            </button>
+                            <!-- Copy Link -->
+                            <button class="card-action-btn" id="copyCardBtn" title="Copy to Clipboard" disabled>
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+
+                        <div class="right-actions">
+                            <!-- Share Dropdown Container -->
+                            <div class="share-dropdown-container">
+                                <button class="card-action-btn" id="shareCardBtn" title="Share Quote" disabled>
+                                    <i class="fa-solid fa-share-nodes"></i>
+                                </button>
+                                <div class="share-menu" id="shareMenu">
+                                    <a href="#" id="shareTwitter" target="_blank"><i class="fa-brands fa-x-twitter"></i> Share to X</a>
+                                    <a href="#" id="shareWhatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> Share to WhatsApp</a>
+                                </div>
+                            </div>
+                            <!-- Download Card as PNG Image -->
+                            <button class="card-action-btn" id="downloadCardBtn" title="Download Card as Image" disabled>
+                                <i class="fa-solid fa-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primary Generator Button -->
+                <button class="generate-btn" id="generateBtn">
+                    <span>Generate Quote</span>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden canvas for image rendering/download -->
+    <canvas id="exportCanvas" style="display: none;"></canvas>
+
+    <!-- Custom Floating Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="script.js"></script>
+</body>
+</html>
